@@ -1,5 +1,3 @@
-# Developer Setup Guide
-
 This guide provides step-by-step instructions to set up the development environment for the Digitization Toolkit project. The purpose is to ensure consistency across development environments and streamline the onboarding process for new contributors.
 
 ## Required Software:

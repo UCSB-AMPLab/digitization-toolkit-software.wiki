@@ -1,5 +1,3 @@
-# Contributing Guide – Digitization Toolkit
-
 This guide explains how we work with Git, branches, pull requests, and Docker to ensure smooth collaboration across the **super-repo** and its **submodules**.
 
 ---
