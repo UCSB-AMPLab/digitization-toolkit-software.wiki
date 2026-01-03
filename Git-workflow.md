@@ -57,9 +57,10 @@ We follow a **Gitflow-style workflow**:
 ### 1. Prepare checkout
 
 ```bash
-git clone --recurse-submodules <repo-url>
-cd digitization-toolkit-software
-git submodule update --init --recursive
+git fetch --all
+git switch dev # or main for hotfixes
+git pull origin dev # ensure up to date
+git submodule update --init --recursive --remote
 ```
 
 ### 2. Create a feature branch in a submodule
