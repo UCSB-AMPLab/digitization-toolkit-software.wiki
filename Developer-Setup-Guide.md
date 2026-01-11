@@ -40,20 +40,47 @@ Verify you have this structure:
 └── wiki
 ```
 
-## Start the Containers
+## Start the Services
+
+The toolkit uses a hybrid architecture:
+- **Database + Frontend**: Run in Docker containers
+- **Backend**: Run natively on Raspberry Pi (for camera access) or in Docker (for development)
+
+### Option 1: Development Mode (No Cameras)
 
 From the root of the repository, run:
 
 ```bash
-docker compose up --build
+docker compose --profile with-backend up --build
 ```
 
 This will:
-
+- Build the **database** service (PostgreSQL, port 5432)
 - Build the **backend** service (FastAPI + Uvicorn, port 8000)
 - Build the **frontend** service (SvelteKit + Vite, port 5173)
 - Mount your local code inside the containers for live reloading
-- Put both services on the same network so they can communicate
+
+### Option 2: Raspberry Pi Mode (With Cameras)
+
+Start the database and frontend:
+
+```bash
+docker compose up -d
+```
+
+In a separate terminal, start the native backend:
+
+```bash
+./scripts/run_backend_native.sh
+```
+
+The script will:
+- Activate the Python virtual environment
+- Verify database connectivity
+- Detect available cameras
+- Start the FastAPI backend with hot-reload
+
+**Why native?** Camera access requires Raspberry Pi-specific system libraries (libcamera, picamera2, pykms) that are difficult to replicate in Docker.
 
 ## Verify Backend
 
@@ -74,12 +101,22 @@ API says: ok
 
 ## Common Issues
 
-- **Port already in use**: If ports 8000 or 5173 are occupied, stop the conflicting services or change the ports in `docker-compose.yml` (e.g. 8001:8000 for backend, 5174:5173 for frontend).
-- **"fetch failed" on frontend**: Happens if SSR fetches `localhost:8000`. This has been configured to use `http://api:8000` inside Docker and `http://localhost:8000` in the browser.
-- **Hot reloading not working**: the containers may need to be restarted:
+- **Port already in use**: If ports 5432, 8000, or 5173 are occupied, stop the conflicting services or change the ports in `docker-compose.yml`.
+- **"API says: unavailable"**: The frontend briefly shows this during SSR before client-side hydration. This is normal. If it persists:
+  - Check backend is running: `curl http://localhost:8000/health`
+  - Verify DATABASE_HOST in `.env` matches your setup (localhost for native, db for Docker)
+- **Camera not detected**: Camera access requires the native backend on Raspberry Pi. Docker backend cannot access cameras.
+- **Hot reloading not working**: Restart the containers:
 
 ```bash
 docker compose down && docker compose up --build
+```
+
+For native backend:
+
+```bash
+# Stop with Ctrl+C, then restart
+./scripts/run_backend_native.sh
 ```
 
 ## Shut Everything Down
