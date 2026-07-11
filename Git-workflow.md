@@ -55,13 +55,18 @@ We follow a **Gitflow-style workflow**:
 
 ## Branch protection & review policy
 
-`dev` and `main` are protected on all three repos: every change lands through a pull request with at least one approving review — no direct pushes, no force-pushes, no branch deletions, and open conversation threads must be resolved before merge. This applies to everyone, maintainers included; we don't bypass review as routine practice even where admin permissions technically allow it.
+`dev` and `main` are protected on all three repos — no direct pushes, force-pushes, or branch deletions. Everything reaches these branches through a pull request; nothing is committed to them directly. The review bar differs by target:
+
+- **Into `dev`:** anyone may open a PR from their feature branch and merge it themselves — no second approval required. The rule is only that work arrives via a branch and a PR, never a direct commit.
+- **From `dev` into `main`:** requires at least one approving review **and** proper testing on `dev` first — including on target hardware (a Raspberry Pi) for anything that could affect runtime behaviour. A change with no functional impact — a licence update, a UI string or name change — still goes through review but does not need hardware testing. `main` is release-only, so it gets the fuller scrutiny.
 
 The path a change takes:
 
-1. Branch from `dev` (`<area>/<short-description>`), open a PR into `dev`, get one review, and merge.
+1. Branch from `dev` (`<area>/<short-description>`), open a PR into `dev`, and merge it once ready.
 2. Changes are integrated and **tested on `dev`**.
-3. When `dev` is ready for release, open a PR from `dev` into `main`, merge after review, and tag the release on `main`.
+3. When `dev` is proven, open a PR from `dev` into `main`, merge after review, and tag the release on `main`.
+
+Admin bypass is off (`enforce_admins`), so it exists only as a safety valve for genuine solo unblocking, not for routine merges.
 
 ---
 
