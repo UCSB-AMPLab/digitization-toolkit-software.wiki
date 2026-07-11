@@ -51,8 +51,16 @@ The toolkit uses a hybrid architecture:
 From the root of the repository, run:
 
 ```bash
-docker compose --profile with-backend up --build
+./scripts/start-dev.sh
 ```
+
+Or run the equivalent Docker Compose command directly:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile with-backend up --build
+```
+
+The `docker-compose.dev.yml` overlay is required to get the Vite dev server — without it, the base `docker-compose.yml` builds and serves the **production** frontend image on port 3000 instead.
 
 This will:
 - Build the **database** service (PostgreSQL, port 5432)
@@ -65,22 +73,20 @@ This will:
 Start the database and frontend:
 
 ```bash
-docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.pi.yml up -d --pull never
 ```
 
-In a separate terminal, start the native backend:
+In a separate terminal, start the native backend with pixi:
 
 ```bash
-./scripts/run_backend_native.sh
+cd backend
+pixi install          # first time only
+pixi run dev           # starts FastAPI with --reload
 ```
 
-The script will:
-- Activate the Python virtual environment
-- Verify database connectivity
-- Detect available cameras
-- Start the FastAPI backend with hot-reload
+`pixi run dev` starts the FastAPI backend (Uvicorn) with `--reload`, listening on `0.0.0.0:8000`. Camera detection happens when the capture endpoints are called, not at startup.
 
-**Why native?** Camera access requires Raspberry Pi-specific system libraries (libcamera, picamera2, pykms) that are difficult to replicate in Docker.
+**Why native?** Camera access requires Raspberry Pi-specific system libraries (libcamera, picamera2, pykms) that are difficult to replicate in Docker. There is no `run_backend_native.sh` script and no Python virtualenv to activate — dependency management on the backend is handled entirely by [pixi](https://pixi.sh).
 
 ## Verify Backend
 
@@ -109,14 +115,15 @@ API says: ok
 - **Hot reloading not working**: Restart the containers:
 
 ```bash
-docker compose down && docker compose up --build
+docker compose -f docker-compose.yml -f docker-compose.dev.yml down
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile with-backend up --build
 ```
 
 For native backend:
 
 ```bash
 # Stop with Ctrl+C, then restart
-./scripts/run_backend_native.sh
+cd backend && pixi run dev
 ```
 
 ## Shut Everything Down
@@ -124,7 +131,7 @@ For native backend:
 When you're done coding, stop the containers with:
 
 ```bash
-docker compose down
+docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 ```
 
 You can also use the GUI in Docker Desktop to stop/start containers.
