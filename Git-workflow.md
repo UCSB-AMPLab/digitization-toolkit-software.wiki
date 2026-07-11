@@ -53,6 +53,18 @@ We follow a **Gitflow-style workflow**:
 
 ---
 
+## Branch protection & review policy
+
+`dev` and `main` are protected on all three repos: every change lands through a pull request with at least one approving review — no direct pushes, no force-pushes, no branch deletions, and open conversation threads must be resolved before merge. This applies to everyone, maintainers included; we don't bypass review as routine practice even where admin permissions technically allow it.
+
+The path a change takes:
+
+1. Branch from `dev` (`<area>/<short-description>`), open a PR into `dev`, get one review, and merge.
+2. Changes are integrated and **tested on `dev`**.
+3. When `dev` is ready for release, open a PR from `dev` into `main`, merge after review, and tag the release on `main`.
+
+---
+
 ## Workflow for Submodules
 
 ### 1. Prepare checkout
