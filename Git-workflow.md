@@ -10,6 +10,7 @@ This guide explains how we work with Git, branches, pull requests, and Docker to
 
   * `frontend/` → SvelteKit application
   * `backend/` → FastAPI application
+  * `wiki/` → this developer wiki
 
 > ⚠️ Most day-to-day coding happens **inside the submodule repos**.
 > The super-repo is responsible for keeping everything in sync.
@@ -60,7 +61,7 @@ We follow a **Gitflow-style workflow**:
 git fetch --all
 git switch dev # or main for hotfixes
 git pull origin dev # ensure up to date
-git submodule update --init --recursive --remote
+git submodule update --init --recursive   # take the exact pins the super-repo records (no --remote)
 ```
 
 ### 2. Create a feature branch in a submodule
@@ -91,9 +92,11 @@ After merging in the submodule:
 cd ..
 git checkout dev
 git pull origin dev
-git submodule update --remote frontend   # or backend
+git -C frontend fetch origin                 # or backend
+git -C frontend checkout <merged-sha>        # the exact commit merged in the submodule PR
+                                             # (read it with: git -C frontend rev-parse --short HEAD)
 git add frontend
-git commit -m "chore(submodule): bump frontend to <sha> for ui/capture-panel"
+git commit -m "chore(submodule): bump frontend to <short-sha>"
 git push
 ```
 
